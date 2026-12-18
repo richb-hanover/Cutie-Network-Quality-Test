@@ -103,6 +103,9 @@ ensure_no_existing_preview() {
 # Branch to deploy (default: main)
 branch="${1:-main}"
 
+# Learn about branches created since the last deploy; git checkout can't find them otherwise
+log_and_run "git fetch origin" git fetch origin
+
 # Check out the requested branch and pull latest
 log_and_run "git checkout $branch" git checkout "$branch"
 log_and_run "git pull origin $branch" git pull origin "$branch"

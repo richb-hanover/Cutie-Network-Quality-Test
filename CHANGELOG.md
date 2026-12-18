@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `deploy.sh` can deploy a branch the server has not seen before. It now runs `git fetch`
+  first, instead of failing with "pathspec ... did not match any file(s) known to git".
+
 ---
 
 ## Version 0.4.1 - 2026-12-17
