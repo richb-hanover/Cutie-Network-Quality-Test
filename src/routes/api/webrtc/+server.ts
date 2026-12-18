@@ -10,6 +10,7 @@ import {
 	type ManagedConnection
 } from '#lib/server/webrtcRegistry.ts';
 import { formatLocalDateTime } from '#lib/session-file.ts';
+import { iceServers } from '#lib/ice-servers.ts';
 import { getLogger, ipTag } from '../../../lib/logger';
 const logger = getLogger('server');
 
@@ -174,7 +175,7 @@ function registerConnection(pc: RTCPeerConnection, tag: string, clientIp: string
 	* ensuring it contains a valid SDP offer plus any ICE candidates from the client.
 	* Invalid payloads short-circuit with error(400, …).
 	* 
-	* It creates a new RTCPeerConnection with Google’s public STUN server,
+	* It creates a new RTCPeerConnection (with a STUN server only if STUN_URL is set),
 	* wires up logging for ICE/connection state changes, and collects
 	* locally generated ICE candidates after normalizing .local addresses to 127.0.0.1.
 	* 
@@ -211,11 +212,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	let connectionId: string | null = null;
 
 	const pc = new RTCPeerConnection({
-		iceServers: [
-			{
-				urls: 'stun:stun.l.google.com:19302'
-			}
-		]
+		iceServers: iceServers(process.env.STUN_URL)
 	} as RTCConfiguration);
 
 	pc.oniceconnectionstatechange = () => {

@@ -51,4 +51,5 @@ Browsers throttle or freeze a hidden Cutie page (another tab, a covered window, 
 - `?chartTest=1` — injects synthetic test data into the charts
 - `GET /api/stats` — returns current running statistics
 - Log level: `LOG_LEVEL` / `VITE_LOG_LEVEL` env vars
+- STUN: off unless the server's `STUN_URL` env var is set (see DEVELOPMENT.md)
 - Keyboard: `Enter` starts, `Ctrl+C` stops

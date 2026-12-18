@@ -12,6 +12,8 @@ RUN npm run build
 
 ENV HOST=0.0.0.0
 ENV PORT=4173
+# A container is behind Docker's NAT, so it needs STUN to learn an address browsers can reach
+ENV STUN_URL=stun:stun.l.google.com:19302
 EXPOSE 4173
 
 # Launch the pre-built Node server

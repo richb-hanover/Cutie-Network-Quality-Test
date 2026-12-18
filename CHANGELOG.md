@@ -8,10 +8,12 @@
 - Installing now needs Node 22.22.2+, 24.15+ or 26+.
 - The SvelteKit settings move from `svelte.config.js` into `vite.config.ts`, and imports
   use `#lib/name.ts` instead of `$lib/name`.
-- Connect faster when a STUN request goes unanswered on one network interface (such as a
-  VPN or virtual machine). "Connecting…" used to last 5 seconds or more then; Cutie now
-  goes ahead half a second after it knows the public address and hears of no others. A
-  network that blocks STUN completely still takes 5 seconds.
+- Connect faster: Cutie no longer asks a STUN server for addresses, which could leave the
+  button at "Connecting…" for 5 seconds or more. If your server is behind NAT, set the new
+  `STUN_URL` environment variable (for example, `stun:stun.l.google.com:19302`) when
+  starting it. The Dockerfile already does.
+- With `STUN_URL` set, one network interface that gets no answer from STUN (such as a VPN
+  or virtual machine) no longer holds up the connection for 5 seconds.
 - "Bytes Transferred" and "Bytes/second" no longer stick at a low value (about 1.5 Kbytes)
   when the browser has found more than one network path to the server.
 - `scan-log.js` reports why each connection ended, for new and older server logs. The

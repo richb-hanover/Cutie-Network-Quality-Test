@@ -16,6 +16,7 @@ export const load: PageServerLoad = async () => {
 
 	return {
 		version,
-		gitCommit
+		gitCommit,
+		stunUrl: process.env.STUN_URL ?? null
 	};
 };

@@ -53,6 +53,21 @@ to listen for https://cutie.richb-hanover.com
 
 See _docs/cutie-server-config.md_ for Apache details.
 
+### STUN (only for a server behind NAT)
+
+Cutie doesn't use a STUN server by default:
+browsers can connect directly to a server that has a public address,
+or one on the same local network.
+If your server is behind NAT, set `STUN_URL` when you start it:
+
+```bash
+STUN_URL=stun:stun.l.google.com:19302 npm run preview
+```
+
+The server passes the setting on to the browser.
+The Dockerfile sets it, because a container is behind Docker's NAT.
+The server's startup log lines show the current setting.
+
 ## Bringing dependencies up to date
 
 `npx npm-check-updates` reviews the package.json file to display

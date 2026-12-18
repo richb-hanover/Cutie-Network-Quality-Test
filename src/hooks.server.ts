@@ -21,7 +21,9 @@ if (dev) {
 
 logger.info(`=============`);
 logger.info(`Starting Cutie server: Version: ${version.version}; Git commit: #${gitCommit}`);
-logger.info(`    node version: ${process.version}; LOG_LEVEL: ${logger.settings.minLevel}`);
+logger.info(
+	`    node version: ${process.version}; LOG_LEVEL: ${logger.settings.minLevel}; STUN_URL: ${process.env.STUN_URL || 'none'}`
+);
 
 logger.info(`=============`);
 

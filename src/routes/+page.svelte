@@ -38,6 +38,10 @@
 	export let data: PageData;
 	const buildVersion = data.version;
 	const buildCommit = data.gitCommit;
+
+	function startTest() {
+		void connectToServer({ stunUrl: data.stunUrl });
+	}
 	const buildInfoLabel =
 		buildCommit && buildCommit.length > 0
 			? `Version ${buildVersion} - #${buildCommit}`
@@ -237,7 +241,7 @@
 
 			if ($sessionStatus === 'idle') {
 				event.preventDefault();
-				void connectToServer();
+				startTest();
 			}
 			return;
 		}
@@ -258,7 +262,7 @@
 
 	onMount(() => {
 		if ($sessionStatus === 'idle') {
-			void connectToServer();
+			startTest();
 		}
 
 		const handleCmdS = (e: KeyboardEvent) => {
@@ -307,7 +311,7 @@
 				{#if $sessionStatus === 'running' && hasChartData}
 					<button on:click={() => disconnect('manual')}>Stop</button>
 				{:else}
-					<button on:click={connectToServer} disabled={$sessionStatus !== 'idle'}>
+					<button on:click={startTest} disabled={$sessionStatus !== 'idle'}>
 						{#if $sessionStatus === 'running'}
 							Connected ({countdownSeconds}...)
 						{:else if $sessionStatus === 'connecting'}

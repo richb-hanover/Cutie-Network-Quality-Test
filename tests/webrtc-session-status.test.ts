@@ -100,6 +100,14 @@ describe('sessionStatus', () => {
 		expect(get(webrtcState).errorMessage).toBe('Lost connection to the server...');
 	});
 
+	it('passes the STUN setting on to the connection', async () => {
+		vi.mocked(createServerConnection).mockRejectedValue(new Error('no server'));
+		await connectToServer({ stunUrl: 'stun:stun.example.com:3478' });
+		expect(createServerConnection).toHaveBeenLastCalledWith(
+			expect.objectContaining({ stunUrl: 'stun:stun.example.com:3478' })
+		);
+	});
+
 	it('returns to idle when the connection cannot be set up', async () => {
 		vi.mocked(createServerConnection).mockRejectedValue(new Error('no server'));
 		await connectToServer();

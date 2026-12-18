@@ -302,7 +302,7 @@ async function normaliseDataMessage(data: unknown): Promise<string> {
 	return String(data);
 }
 
-export async function connectToServer(): Promise<void> {
+export async function connectToServer(options: { stunUrl?: string | null } = {}): Promise<void> {
 	const state = get(webrtcState);
 	if (state.isConnecting) {
 		return;
@@ -333,6 +333,7 @@ export async function connectToServer(): Promise<void> {
 		}
 
 		const connection = await createServerConnection({
+			stunUrl: options.stunUrl,
 			onMessage: async (event: MessageEvent) => {
 				const payload = await normaliseDataMessage(event.data);
 				if (latencyProbe.handleMessage(payload)) {

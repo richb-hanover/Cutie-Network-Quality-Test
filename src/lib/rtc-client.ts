@@ -1,3 +1,4 @@
+import { iceServers } from './ice-servers';
 import { getLogger } from './logger';
 const logger = getLogger('rtc-client');
 
@@ -480,6 +481,7 @@ async function negotiate(
 
 export type CreateServerConnectionOptions = {
 	rtcConfig?: RTCConfiguration;
+	stunUrl?: string | null;
 	signalUrl?: string;
 	label?: string;
 	onMessage?: (event: MessageEvent, dataChannel?: RTCDataChannel) => void | Promise<void>;
@@ -497,18 +499,18 @@ export type ServerConnection = {
 export async function createServerConnection(
 	options: CreateServerConnectionOptions = {}
 ): Promise<ServerConnection> {
-	const { rtcConfig, signalUrl = DEFAULT_SIGNAL_URL, onMessage, onOpen, onError, label } = options;
+	const {
+		rtcConfig,
+		stunUrl,
+		signalUrl = DEFAULT_SIGNAL_URL,
+		onMessage,
+		onOpen,
+		onError,
+		label
+	} = options;
 	let latestConnectionId: string | null = null;
 
-	const peer = new RTCPeerConnection(
-		rtcConfig ?? {
-			iceServers: [
-				{
-					urls: 'stun:stun.l.google.com:19302'
-				}
-			]
-		}
-	);
+	const peer = new RTCPeerConnection(rtcConfig ?? { iceServers: iceServers(stunUrl) });
 
 	peer.onconnectionstatechange = () => {
 		logger.info(
