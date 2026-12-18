@@ -38,7 +38,7 @@ export function finalizeConnection(
 		return;
 	}
 
-	logger.info(`finalizing connection: ${connectionId}`);
+	logger.info(`finalizing connection: ${connectionId} reason: ${reason}`); // scan-log.js reads this
 	connections.delete(connectionId);
 
 	const durationMs = Math.max(0, endedAt.getTime() - managed.startedAt.getTime());

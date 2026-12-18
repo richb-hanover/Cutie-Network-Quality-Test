@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import type { PageData } from './$types';
 	import {
@@ -274,7 +275,8 @@
 
 	onDestroy(() => {
 		stopCountdownTimer();
-		void disconnect('manual', { suppressMessage: true });
+		// onDestroy also runs on the server after each page render, where there is no test to stop
+		if (browser) void disconnect('manual', { suppressMessage: true });
 	});
 </script>
 
