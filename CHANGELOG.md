@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+---
+
+## Version 0.5.0 - 2026-12-17
+
 - Upgrade to SvelteKit 3, Vite 8, Vitest 5 and tslog 5, and bring every other package up
   to date. `npm audit` reports no vulnerabilities. TypeScript stays at 6.0.x until
   `typescript-eslint` supports 7.
@@ -21,8 +25,6 @@
 - `scan-log.js` reports why each connection ended, for new and older server logs. The
   server's "finalizing connection" line now includes the reason, and the server no longer
   logs "Stopping collection - reason: manual" on every page load.
-
----
 
 ## Version 0.4.1 - 2026-12-17
 
