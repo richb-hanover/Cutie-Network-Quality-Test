@@ -14,6 +14,8 @@
   starting it. The Dockerfile already does.
 - With `STUN_URL` set, one network interface that gets no answer from STUN (such as a VPN
   or virtual machine) no longer holds up the connection for 5 seconds.
+- `deploy.sh` can deploy a branch the server has not seen before. It now runs `git fetch`
+  first, instead of failing with "pathspec ... did not match any file(s) known to git".
 - "Bytes Transferred" and "Bytes/second" no longer stick at a low value (about 1.5 Kbytes)
   when the browser has found more than one network path to the server.
 - `scan-log.js` reports why each connection ended, for new and older server logs. The

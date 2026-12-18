@@ -87,6 +87,14 @@ describe('deploy.sh host argument', () => {
 		expect(commands).not.toContain('npm run preview -- --host localhost --port 4173');
 	});
 
+	it('fetches before checking out, so a branch new to this machine can be deployed', () => {
+		const commands = deploy(['brand-new-branch']);
+
+		const fetchAt = commands.indexOf('git fetch origin');
+		expect(fetchAt).toBeGreaterThanOrEqual(0);
+		expect(fetchAt).toBeLessThan(commands.indexOf('git checkout brand-new-branch'));
+	});
+
 	it('skips lifecycle scripts on the initial npm install, since npm ci reruns them cleanly right after', () => {
 		// A prior npm install's "prepare" script (svelte-kit sync) intermittently
 		// crashed with a Bus error, likely racing an incremental install still
