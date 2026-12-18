@@ -87,6 +87,20 @@ export const webrtcState = writable<WebRtcState>(initialState);
 
 export const connectionIdStore = derived(webrtcState, (state) => state.connectionId);
 
+export type SessionStatus = 'idle' | 'connecting' | 'running' | 'stopping';
+
+/**
+ * sessionStatus - what the test is doing, for the GUI (button, Enter key, chart tint).
+ * Deliberately ignores the raw WebRTC connectionState: that flaps to 'disconnected' (for
+ * example, on changing SSID) and may recover, while the session keeps running until
+ * disconnect() ends it.
+ */
+export const sessionStatus = derived(webrtcState, (state): SessionStatus => {
+	if (state.isConnecting) return 'connecting';
+	if (state.isDisconnecting) return 'stopping';
+	return state.connection ? 'running' : 'idle';
+});
+
 const textDecoder = new TextDecoder();
 let stopStats: (() => void) | null = null;
 let collectionAutoStopTimer: ReturnType<typeof setTimeout> | null = null;

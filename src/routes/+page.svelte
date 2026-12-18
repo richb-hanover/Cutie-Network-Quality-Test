@@ -7,6 +7,7 @@
 		disconnect,
 		sendMessage as sendWebrtcMessage,
 		webrtcState,
+		sessionStatus,
 		saveSession,
 		loadSession
 	} from '$lib/webrtc';
@@ -53,10 +54,8 @@
 
 	let webrtcSnapshot: WebRtcState;
 	let connection: WebRtcState['connection'];
-	let connectionState: WebRtcState['connectionState'];
 	let dataChannelState: WebRtcState['dataChannelState'];
 	let statsSummary: WebRtcState['statsSummary'];
-	let isConnecting: WebRtcState['isConnecting'];
 	let errorMessage: WebRtcState['errorMessage'];
 	let messages: WebRtcState['messages'];
 	let latencyStats: WebRtcState['latencyStats'];
@@ -124,10 +123,8 @@
 	$: webrtcSnapshot = $webrtcState;
 	$: ({
 		connection,
-		connectionState,
 		dataChannelState,
 		statsSummary,
-		isConnecting,
 		errorMessage,
 		messages,
 		latencyStats,
@@ -173,9 +170,9 @@
 		stopCountdownTimer();
 	}
 
-	$: if (connectionState === 'connected' && connectedAt === null) {
+	$: if ($sessionStatus === 'running' && connectedAt === null) {
 		startCountdown();
-	} else if (connectionState !== 'connected' && connectedAt !== null) {
+	} else if ($sessionStatus !== 'running' && connectedAt !== null) {
 		resetCountdown();
 	}
 
@@ -189,7 +186,7 @@
 			: Math.max(1, COUNTDOWN_SECONDS - Math.floor((countdownNow - connectedAt) / 1000));
 
 	// A run has ended (or failed to start): tint the charts to match the message below Start
-	$: testFinished = !isConnecting && connectionState !== 'connected';
+	$: testFinished = $sessionStatus === 'idle' || $sessionStatus === 'stopping';
 
 	// eslint-disable-next-line svelte/no-immutable-reactive-statements -- page from $app/state is reactive
 	$: isChartTestMode = page.url.searchParams.get('chartTest') === '1';
@@ -237,7 +234,7 @@
 				return;
 			}
 
-			if (!isConnecting && connectionState !== 'connected') {
+			if ($sessionStatus === 'idle') {
 				event.preventDefault();
 				void connectToServer();
 			}
@@ -259,7 +256,7 @@
 	}
 
 	onMount(() => {
-		if (!isConnecting && connectionState !== 'connected') {
+		if ($sessionStatus === 'idle') {
 			void connectToServer();
 		}
 
@@ -305,17 +302,16 @@
 
 		<div class="controls">
 			<div class="button-group">
-				{#if connectionState === 'connected' && hasChartData}
+				{#if $sessionStatus === 'running' && hasChartData}
 					<button on:click={() => disconnect('manual')}>Stop</button>
 				{:else}
-					<button
-						on:click={connectToServer}
-						disabled={isConnecting || connectionState === 'connected'}
-					>
-						{#if connectionState === 'connected'}
+					<button on:click={connectToServer} disabled={$sessionStatus !== 'idle'}>
+						{#if $sessionStatus === 'running'}
 							Connected ({countdownSeconds}...)
-						{:else if isConnecting}
+						{:else if $sessionStatus === 'connecting'}
 							Connecting…
+						{:else if $sessionStatus === 'stopping'}
+							Stopping…
 						{:else}
 							Start
 						{/if}

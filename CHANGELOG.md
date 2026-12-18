@@ -4,6 +4,19 @@
 
 ---
 
+## Version 0.4.0 - 2026-12-17
+
+- The button stays "Stop" while the test is still running, even if the connection drops
+  briefly (for example, after changing SSID). It used to switch to "Start" within a few
+  seconds, and clicking it or pressing Enter then erased the running test. It now
+  switches only when the test ends, as with "Lost connection to the server...".
+- A connection that drops and recovers no longer restarts the "Connected (10...)"
+  countdown or tints the charts as if the test had finished.
+- The button reads "Stopping…" while a test shuts down. Cutie waits at most 3 seconds for
+  the server to acknowledge the stop, so a dead network can't hold up the next Start.
+- `webrtc.ts` publishes a single `sessionStatus` (idle, connecting, running, stopping),
+  and the page uses that instead of interpreting the raw WebRTC connection state.
+
 ## Version 0.3.9 - 2026-11-18
 
 - When the server can't be reached (for example, a proxy answers 503 during

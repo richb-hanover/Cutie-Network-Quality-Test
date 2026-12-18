@@ -11,7 +11,9 @@ Read it before changing the sleep/background detection in `src/lib/webrtc.ts`.
   timers throttled or frozen, so the probe rate drops.
 - **Chrome, Edge, Firefox:** a hidden page keeps running at about **1 probe per
   second**, whether the cause is a tab switch or a covered window. Nothing is
-  lost. The connection stays up.
+  lost. The connection stays up. (Exception: in one overnight Firefox run, echoes
+  began arriving in bursts that grew longer for hours, inflating latency and loss;
+  see "Firefox overnight" below.)
 - **Safari (macOS):** a hidden page is **nearly frozen**: a few probes at about
   1 per second for the first ~15 s, then gaps of 16 to 85 s. A tab switch and a
   fully covered window behave the same. A window that is only partly covered
@@ -309,6 +311,10 @@ Code: `src/lib/background-gap.ts` (the rules), `handleVisibilityChange()` and
 - **Server connection state.** Only `closed` ends a connection. `disconnected` and
   `failed` are logged as "may recover" / "may still recover" and the connection stays
   registered; `connected` afterwards is logged as "Connection recovered".
+- **Client button state.** The page follows `sessionStatus` in `webrtc.ts`, not the raw
+  `connectionState`. On changing SSID with 0.3.9, Rich saw the button switch to Start
+  within a couple of seconds, and "Lost connection to the server..." about 30 s later
+  (browser not recorded). Since 0.4.0 the button stays Stop until the session ends.
 - **Server timeout.** Every connection is closed 2 h 10 min after it started, whatever its
   state, checked once a minute (`reapExpiredConnections()` in `webrtcRegistry.ts`). A
   Cutie session stops itself at 2 h, and the longest recovery seen was 35 minutes. Earlier
@@ -373,6 +379,48 @@ designed to work. Open questions:
   this test?
 - Should a session that was useless for nearly all of its two hours say more than
   "Collection stopped after two hours."?
+
+## Firefox overnight: echoes arrive in growing bursts (night of 2026-11-24, 0.3.9)
+
+Saved as `Test Cases/Cutie_Collection stopped after 2 hours-2026-11-25_00-41-28.cutie`.
+Firefox 161 on macOS, remote backend `cutie.richb-hanover.com`, started 00:41:28 and ran
+the full two hours. Totals: 18,002 sent, 14,878 received, 2,895 lost (16.1%).
+Rich suspected the backend had failed. It had not: echoes kept arriving until 02:41:19,
+7 s before collection stopped.
+
+| Time        | Probe rate | Latency p50                | Lost         | Longest gap between echoes |
+| ----------- | ---------- | -------------------------- | ------------ | -------------------------- |
+| 00:41–01:02 | 10/s       | 36 ms (normal)             | 0            | ~0.2 s                     |
+| 01:02–01:16 | 1/s        | rose steadily, 92 → 950 ms | ~0           | 1.1 → 2.0 s                |
+| 01:16–02:41 | 1/s        | ~1,000 ms, flat            | rose to ~80% | 2.5 → 11 s                 |
+
+- At 01:02:00 the page was hidden and the probe rate dropped to 1/s, as expected.
+- From then on, echoes did not arrive one by one. They came in bursts (often two probes
+  received within a few ms of each other), and the gap between bursts grew almost
+  linearly, from about 1 s right after the hide to about 11 s at the end.
+- The latency of received probes is spread evenly from 0 to 2 s. That is what replies
+  held back and then released together look like, not real network delay.
+- Once the gap between bursts passed 2 s (about 01:16), probes waiting in a burst
+  passed `LOSS_TIMEOUT_MS` and were counted lost, so loss grew with the gap. Most of
+  those "lost" probes probably did come back late; late echoes are ignored and not
+  recorded, so the file cannot confirm this.
+- 227 sequence numbers (between 13309 and 17966) have no row at all. Those are probes
+  forgiven by `recordLostProbes()` after a stall, which means the page's own loss-check
+  timer sometimes ran more than 2 s late. Gaps between sends also reached 3 to 6 s.
+
+This differs from the earlier Firefox measurement above (hidden 469 s, latency p50
+3 ms). That test lasted about 8 minutes; here the trouble took several minutes to show
+and grew for over an hour and a half. The growth started exactly at the hide, which
+points to Firefox's handling of a long-hidden page rather than the server or the
+network, but the `.cutie` file alone cannot tell whether the echoes were held in
+Firefox or on the server. Open questions:
+
+- Does the server log for 01:02–02:41 (connection `7206f792-4223-4259-92c6-ef124c9fddc6`)
+  show anything unusual?
+- Does the same overnight run stay clean with the Firefox tab kept visible?
+- Does Chrome, hidden overnight, show the same growing bursts?
+- Is something in the client doing more work per probe as the session grows, which
+  Firefox's background budget throttling would turn into longer and longer delays?
 
 Still untested: Windows and Linux; Edge with a page hidden for 2 hours; minimized
 windows; mobile browsers; what decides whether Safari's client ends up `failed` on

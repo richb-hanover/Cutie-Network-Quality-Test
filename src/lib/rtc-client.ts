@@ -3,6 +3,8 @@ const logger = getLogger('rtc-client');
 
 const DEFAULT_SIGNAL_URL = '/api/webrtc';
 export const ICE_GATHER_TIMEOUT_MS = 5_000;
+// The goodbye to the server is a courtesy; don't hold up the GUI when the network is gone
+export const CLOSE_REQUEST_TIMEOUT_MS = 3_000;
 
 const MAX_PLAIN_ERROR_LENGTH = 200;
 
@@ -502,7 +504,8 @@ export async function createServerConnection(
 		peer.close();
 		try {
 			await fetch(`${signalUrl}?id=${encodeURIComponent(connectionId)}`, {
-				method: 'DELETE'
+				method: 'DELETE',
+				signal: AbortSignal.timeout(CLOSE_REQUEST_TIMEOUT_MS)
 			});
 		} catch {
 			// ignore network errors on cleanup
