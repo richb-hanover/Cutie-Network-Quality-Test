@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Update dependencies to clear most `npm audit` reports (including vite, vitest, eslint,
+  undici and ws). An npm override gives `@tailwindcss/typography` a patched
+  `postcss-selector-parser`, so it stays at 0.5.19. The remaining reports need SvelteKit
+  3; they concern features Cutie doesn't use (form actions, prerendering, remote
+  functions).
+
 ---
 
 ## Version 0.4.0 - 2026-12-17
