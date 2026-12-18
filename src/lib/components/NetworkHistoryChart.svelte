@@ -14,9 +14,12 @@
 		tenSecondSummaryHistory,
 		type MosPoint,
 		type TenSecondSummary
-	} from '$lib/stores/mosStore';
-	import { buildTimeTooltipTitle, ensureVerticalAlignTooltipPositioner } from '$lib/chartTooltip';
-	import { gapAwareSegment } from '$lib/chart-gaps';
+	} from '#lib/stores/mosStore.ts';
+	import {
+		buildTimeTooltipTitle,
+		ensureVerticalAlignTooltipPositioner
+	} from '#lib/chartTooltip.ts';
+	import { gapAwareSegment } from '#lib/chart-gaps.ts';
 	import type { Readable } from 'svelte/store';
 
 	Chart.register(...registerables);

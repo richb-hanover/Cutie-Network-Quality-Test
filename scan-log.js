@@ -35,6 +35,7 @@ function scanLog(logPath) {
 
 	const ipCounts = new Map(); // ip → request count
 	const disconnectReasons = new Map(); // reason label → count
+	const endedConnections = new Map(); // connection id → why it ended
 	let count404 = 0;
 	const paths404 = new Map(); // path → count
 	const ips404 = new Map(); // ip → count
@@ -51,8 +52,30 @@ function scanLog(logPath) {
 		}
 
 		// ── Disconnection reasons ────────────────────────────────────────
-		// Explicit stop with a reason (e.g. "manual", "error", "2hr-timeout")
-		const stopMatch = line.match(/Clicked Stop button - reason:\s*(\S+)/);
+		// One reason per connection id, since several lines can describe the same ending
+		const finalizedMatch = line.match(/finalizing connection: (\S+)(?: reason: (.+))?/);
+		if (finalizedMatch) {
+			const [, id, reason] = finalizedMatch;
+			endedConnections.set(id, reason?.trim() ?? endedConnections.get(id) ?? 'not recorded');
+		}
+
+		// Up to 0.4.1 the line above had no reason; these lines, before or after it, tell why
+		for (const [pattern, reason] of [
+			[/Deleting connection: (\S+)/, 'Client DELETE'],
+			[/UNEXPECTED connection close: id=(\S+)/, 'unexpected close'],
+			[/Connection (\S+) closed by server timeout/, 'server timeout']
+		]) {
+			const id = line.match(pattern)?.[1];
+			if (id && (endedConnections.get(id) ?? 'not recorded') === 'not recorded') {
+				endedConnections.set(id, reason);
+			}
+		}
+
+		// A browser's own stop message, in a saved console log. Skip "manual": up to 0.4.1 the
+		// server logged that each time it rendered the page.
+		const stopMatch = line.match(
+			/(?:Stopping collection|Clicked Stop button) - reason:\s*(?!manual)(\S+)/
+		);
 		if (stopMatch) {
 			increment(disconnectReasons, `stop:${stopMatch[1]}`);
 		}
@@ -97,6 +120,10 @@ function scanLog(logPath) {
 				}
 			}
 		}
+	}
+
+	for (const reason of endedConnections.values()) {
+		increment(disconnectReasons, reason);
 	}
 
 	return {

@@ -303,7 +303,7 @@ export function initializeLatencyMonitor(options: LatencyMonitorOptions = {}): L
 			};
 			emitStats();
 		} catch (err) {
-			logger.info(err);
+			logger.info('Failed to send probe:', err);
 		}
 	};
 

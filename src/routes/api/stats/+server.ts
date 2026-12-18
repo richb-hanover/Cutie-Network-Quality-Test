@@ -1,8 +1,7 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { serverStartTime, webrtcConnections, numberVisitors } from '$lib/server/runtimeState';
-import { connections, oldConnections } from '$lib/server/webrtcRegistry';
-import { formatLocalDateTime } from '$lib/session-file';
+import { serverStartTime, webrtcConnections, numberVisitors } from '#lib/server/runtimeState.ts';
+import { connections, oldConnections } from '#lib/server/webrtcRegistry.ts';
+import { formatLocalDateTime } from '#lib/session-file.ts';
 import { createHash } from 'crypto';
 import { version } from '../../../../package.json';
 
@@ -41,7 +40,7 @@ export const GET: RequestHandler = () => {
 		reason: connection.reason
 	}));
 
-	return json({
+	return Response.json({
 		cutieVersion: version,
 		serverStartTime: formatLocalDateTime(serverStartTime.getTime()),
 		currentTime: formatLocalDateTime(now.getTime()),

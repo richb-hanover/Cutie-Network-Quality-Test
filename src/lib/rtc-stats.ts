@@ -9,7 +9,13 @@ export type StatsSummary = {
 	currentRoundTripTime: number | null;
 };
 
-function summarize(report: RTCStatsReport): StatsSummary {
+/**
+ * summarize() - reduce a WebRTC stats report to the numbers the GUI shows.
+ * There can be several candidate pairs (network paths), in no particular order, so total
+ * the traffic over all of them. The round-trip time comes from the pair in use: the one the
+ * transport names or, where the browser doesn't say, the one that has sent the most.
+ */
+export function summarize(report: RTCStatsReport): StatsSummary {
 	const summary: StatsSummary = {
 		timestamp: Date.now(),
 		bytesSent: 0,
@@ -20,14 +26,25 @@ function summarize(report: RTCStatsReport): StatsSummary {
 		messagesReceived: 0,
 		currentRoundTripTime: null
 	};
+	let selectedPairId: string | undefined;
+	let busiestPairId: string | undefined;
+	let mostBytesSent = -1;
 
 	report.forEach((stat) => {
-		if (stat.type === 'candidate-pair' && stat.state === 'succeeded') {
-			summary.bytesSent = stat.bytesSent ?? summary.bytesSent;
-			summary.bytesReceived = stat.bytesReceived ?? summary.bytesReceived;
-			summary.packetsSent = stat.packetsSent ?? summary.packetsSent;
-			summary.packetsReceived = stat.packetsReceived ?? summary.packetsReceived;
-			summary.currentRoundTripTime = stat.currentRoundTripTime ?? summary.currentRoundTripTime;
+		if (stat.type === 'candidate-pair') {
+			const bytesSent = stat.bytesSent ?? 0;
+			summary.bytesSent += bytesSent;
+			summary.bytesReceived += stat.bytesReceived ?? 0;
+			summary.packetsSent += stat.packetsSent ?? 0;
+			summary.packetsReceived += stat.packetsReceived ?? 0;
+			if (bytesSent > mostBytesSent) {
+				mostBytesSent = bytesSent;
+				busiestPairId = stat.id;
+			}
+		}
+
+		if (stat.type === 'transport') {
+			selectedPairId = stat.selectedCandidatePairId ?? selectedPairId;
 		}
 
 		if (stat.type === 'data-channel') {
@@ -35,6 +52,9 @@ function summarize(report: RTCStatsReport): StatsSummary {
 			summary.messagesReceived = stat.messagesReceived ?? summary.messagesReceived;
 		}
 	});
+
+	const pairInUse = report.get(selectedPairId ?? busiestPairId ?? '');
+	summary.currentRoundTripTime = pairInUse?.currentRoundTripTime ?? null;
 
 	return summary;
 }

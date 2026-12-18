@@ -2,10 +2,29 @@
 
 ## Unreleased
 
+---
+
+## Version 0.5.0 - 2026-12-17
+
+- Upgrade to SvelteKit 3, Vite 8, Vitest 5 and tslog 5, and bring every other package up
+  to date. `npm audit` reports no vulnerabilities. TypeScript stays at 6.0.x until
+  `typescript-eslint` supports 7.
+- Installing now needs Node 22.22.2+, 24.15+ or 26+.
+- The SvelteKit settings move from `svelte.config.js` into `vite.config.ts`, and imports
+  use `#lib/name.ts` instead of `$lib/name`.
+- Connect faster: Cutie no longer asks a STUN server for addresses, which could leave the
+  button at "Connecting…" for 5 seconds or more. If your server is behind NAT, set the new
+  `STUN_URL` environment variable (for example, `stun:stun.l.google.com:19302`) when
+  starting it. The Dockerfile already does.
+- With `STUN_URL` set, one network interface that gets no answer from STUN (such as a VPN
+  or virtual machine) no longer holds up the connection for 5 seconds.
 - `deploy.sh` can deploy a branch the server has not seen before. It now runs `git fetch`
   first, instead of failing with "pathspec ... did not match any file(s) known to git".
-
----
+- "Bytes Transferred" and "Bytes/second" no longer stick at a low value (about 1.5 Kbytes)
+  when the browser has found more than one network path to the server.
+- `scan-log.js` reports why each connection ended, for new and older server logs. The
+  server's "finalizing connection" line now includes the reason, and the server no longer
+  logs "Stopping collection - reason: manual" on every page load.
 
 ## Version 0.4.1 - 2026-12-17
 

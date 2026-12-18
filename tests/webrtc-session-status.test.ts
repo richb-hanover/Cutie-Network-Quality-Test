@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { get } from 'svelte/store';
 
-vi.mock('$lib/rtc-client', () => ({ createServerConnection: vi.fn() }));
-vi.mock('$lib/rtc-stats', () => ({ startStatsReporter: () => () => {} }));
+vi.mock('#lib/rtc-client.ts', () => ({ createServerConnection: vi.fn() }));
+vi.mock('#lib/rtc-stats.ts', () => ({ startStatsReporter: () => () => {} }));
 
-import { createServerConnection } from '$lib/rtc-client';
-import { connectToServer, disconnect, sessionStatus, webrtcState } from '$lib/webrtc';
+import { createServerConnection } from '#lib/rtc-client.ts';
+import { connectToServer, disconnect, sessionStatus, webrtcState } from '#lib/webrtc.ts';
 
 class FakePeer extends EventTarget {
 	connectionState: RTCPeerConnectionState = 'connected';
@@ -98,6 +98,14 @@ describe('sessionStatus', () => {
 
 		expect(get(sessionStatus)).toBe('idle');
 		expect(get(webrtcState).errorMessage).toBe('Lost connection to the server...');
+	});
+
+	it('passes the STUN setting on to the connection', async () => {
+		vi.mocked(createServerConnection).mockRejectedValue(new Error('no server'));
+		await connectToServer({ stunUrl: 'stun:stun.example.com:3478' });
+		expect(createServerConnection).toHaveBeenLastCalledWith(
+			expect.objectContaining({ stunUrl: 'stun:stun.example.com:3478' })
+		);
 	});
 
 	it('returns to idle when the connection cannot be set up', async () => {

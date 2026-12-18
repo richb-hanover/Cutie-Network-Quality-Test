@@ -1,8 +1,11 @@
+import { iceServers } from './ice-servers';
 import { getLogger } from './logger';
 const logger = getLogger('rtc-client');
 
 const DEFAULT_SIGNAL_URL = '/api/webrtc';
 export const ICE_GATHER_TIMEOUT_MS = 5_000;
+// Once the public address is known, how long with no new addresses before we stop gathering
+export const ICE_SETTLE_MS = 500;
 // The goodbye to the server is a courtesy; don't hold up the GUI when the network is gone
 export const CLOSE_REQUEST_TIMEOUT_MS = 3_000;
 
@@ -220,16 +223,52 @@ function normaliseLocalCandidate(candidateInit: RTCIceCandidateInit): RTCIceCand
 	};
 }
 
-function waitForIceGatheringComplete(peer: RTCPeerConnection): Promise<void> {
+/** A server-reflexive candidate is our public address, as a STUN server sees it. */
+const PUBLIC_CANDIDATE = / typ srflx\b/;
+
+/**
+ * waitForIceGatheringComplete() - wait until we know enough addresses to contact the server:
+ * - gathering is complete, or
+ * - the public address is known and no new address has arrived for ICE_SETTLE_MS. The browser
+ *   asks STUN from every network interface, and one that gets no reply (a VPN or virtual
+ *   machine network, say) would otherwise hold up the rest, or
+ * - ICE_GATHER_TIMEOUT_MS has passed.
+ */
+export function waitForIceGatheringComplete(peer: RTCPeerConnection): Promise<void> {
 	if (peer.iceGatheringState === 'complete') {
 		return Promise.resolve();
 	}
 
 	return new Promise((resolve) => {
+		let settleTimer: ReturnType<typeof setTimeout> | undefined;
+		// The public address may have been found before this wait began
+		let hasPublicAddress = PUBLIC_CANDIDATE.test(peer.localDescription?.sdp ?? '');
+
+		const restartSettleTimer = () => {
+			clearTimeout(settleTimer);
+			settleTimer = setTimeout(() => {
+				logger.info('ICE gathering settled: public address known, no new candidates');
+				finish();
+			}, ICE_SETTLE_MS);
+		};
+
+		const handleCandidate = (event: RTCPeerConnectionIceEvent) => {
+			const candidate = event.candidate?.candidate;
+			if (!candidate) {
+				return;
+			}
+			hasPublicAddress ||= PUBLIC_CANDIDATE.test(candidate);
+			if (hasPublicAddress) {
+				restartSettleTimer();
+			}
+		};
+
 		const finish = () => {
 			logger.info('ICE gathering finished. Final state:', peer.iceGatheringState);
 			clearTimeout(timeout);
+			clearTimeout(settleTimer);
 			peer.removeEventListener?.('icegatheringstatechange', handleStateChange);
+			peer.removeEventListener?.('icecandidate', handleCandidate);
 			resolve();
 		};
 
@@ -245,6 +284,11 @@ function waitForIceGatheringComplete(peer: RTCPeerConnection): Promise<void> {
 			logger.info('ICE gathering TIMEOUT. State:', peer.iceGatheringState);
 			finish();
 		}, ICE_GATHER_TIMEOUT_MS);
+
+		peer.addEventListener?.('icecandidate', handleCandidate);
+		if (hasPublicAddress) {
+			restartSettleTimer();
+		}
 
 		if (peer.addEventListener) {
 			peer.addEventListener('icegatheringstatechange', handleStateChange);
@@ -291,8 +335,7 @@ async function negotiate(
 	};
 
 	let originalCandidateHandler:
-		| ((this: RTCPeerConnection, ev: RTCPeerConnectionIceEvent) => void)
-		| null = null;
+		((this: RTCPeerConnection, ev: RTCPeerConnectionIceEvent) => void) | null = null;
 
 	if (peer.addEventListener) {
 		peer.addEventListener('icecandidate', candidateListener);
@@ -438,6 +481,7 @@ async function negotiate(
 
 export type CreateServerConnectionOptions = {
 	rtcConfig?: RTCConfiguration;
+	stunUrl?: string | null;
 	signalUrl?: string;
 	label?: string;
 	onMessage?: (event: MessageEvent, dataChannel?: RTCDataChannel) => void | Promise<void>;
@@ -455,18 +499,18 @@ export type ServerConnection = {
 export async function createServerConnection(
 	options: CreateServerConnectionOptions = {}
 ): Promise<ServerConnection> {
-	const { rtcConfig, signalUrl = DEFAULT_SIGNAL_URL, onMessage, onOpen, onError, label } = options;
+	const {
+		rtcConfig,
+		stunUrl,
+		signalUrl = DEFAULT_SIGNAL_URL,
+		onMessage,
+		onOpen,
+		onError,
+		label
+	} = options;
 	let latestConnectionId: string | null = null;
 
-	const peer = new RTCPeerConnection(
-		rtcConfig ?? {
-			iceServers: [
-				{
-					urls: 'stun:stun.l.google.com:19302'
-				}
-			]
-		}
-	);
+	const peer = new RTCPeerConnection(rtcConfig ?? { iceServers: iceServers(stunUrl) });
 
 	peer.onconnectionstatechange = () => {
 		logger.info(
@@ -505,6 +549,9 @@ export async function createServerConnection(
 		try {
 			await fetch(`${signalUrl}?id=${encodeURIComponent(connectionId)}`, {
 				method: 'DELETE',
+				// Without a content type, SvelteKit's cross-site form check rejects this when a
+				// proxy's https origin differs from the http one that the server sees
+				headers: { 'Content-Type': 'application/json' },
 				signal: AbortSignal.timeout(CLOSE_REQUEST_TIMEOUT_MS)
 			});
 		} catch {

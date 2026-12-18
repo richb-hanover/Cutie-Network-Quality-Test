@@ -1,6 +1,6 @@
 import { derived, writable } from 'svelte/store';
-import type { LatencySample, LatencyStats } from '$lib/latency-probe';
-import type { RawProbe } from '$lib/session-file';
+import type { LatencySample, LatencyStats } from '#lib/latency-probe.ts';
+import type { RawProbe } from '#lib/session-file.ts';
 
 const TEN_SECONDS_MS = 10_000;
 const MAX_HISTORY_SAMPLES = 1000;

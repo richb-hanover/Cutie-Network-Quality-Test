@@ -1,5 +1,5 @@
-import type { LatencyStats } from '$lib/latency-probe';
-import type { RecentAverages } from '$lib/stores/mosStore';
+import type { LatencyStats } from '#lib/latency-probe.ts';
+import type { RecentAverages } from '#lib/stores/mosStore.ts';
 
 export type RawProbe = {
 	seq: number;

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import type { PageData } from './$types';
 	import {
@@ -10,15 +11,15 @@
 		sessionStatus,
 		saveSession,
 		loadSession
-	} from '$lib/webrtc';
-	import type { WebRtcState } from '$lib/webrtc';
-	import { decompressCutieFile, formatLocalDateTime } from '$lib/session-file';
-	import type { SessionBounds } from '$lib/session-file';
-	import { tenSecondSummaryHistory } from '$lib/stores/mosStore';
-	import { isSafari } from '$lib/browser-detect';
+	} from '#lib/webrtc.ts';
+	import type { WebRtcState } from '#lib/webrtc.ts';
+	import { decompressCutieFile, formatLocalDateTime } from '#lib/session-file.ts';
+	import type { SessionBounds } from '#lib/session-file.ts';
+	import { tenSecondSummaryHistory } from '#lib/stores/mosStore.ts';
+	import { isSafari } from '#lib/browser-detect.ts';
 	import { marked } from 'marked';
-	import LatencyMonitorPanel from '$lib/components/LatencyMonitorPanel.svelte';
-	import NetworkHistoryChart from '$lib/components/NetworkHistoryChart.svelte';
+	import LatencyMonitorPanel from '#lib/components/LatencyMonitorPanel.svelte';
+	import NetworkHistoryChart from '#lib/components/NetworkHistoryChart.svelte';
 
 	const showSafariNotice = typeof navigator !== 'undefined' && isSafari(navigator.userAgent);
 
@@ -37,6 +38,10 @@
 	export let data: PageData;
 	const buildVersion = data.version;
 	const buildCommit = data.gitCommit;
+
+	function startTest() {
+		void connectToServer({ stunUrl: data.stunUrl });
+	}
 	const buildInfoLabel =
 		buildCommit && buildCommit.length > 0
 			? `Version ${buildVersion} - #${buildCommit}`
@@ -236,7 +241,7 @@
 
 			if ($sessionStatus === 'idle') {
 				event.preventDefault();
-				void connectToServer();
+				startTest();
 			}
 			return;
 		}
@@ -257,7 +262,7 @@
 
 	onMount(() => {
 		if ($sessionStatus === 'idle') {
-			void connectToServer();
+			startTest();
 		}
 
 		const handleCmdS = (e: KeyboardEvent) => {
@@ -274,7 +279,8 @@
 
 	onDestroy(() => {
 		stopCountdownTimer();
-		void disconnect('manual', { suppressMessage: true });
+		// onDestroy also runs on the server after each page render, where there is no test to stop
+		if (browser) void disconnect('manual', { suppressMessage: true });
 	});
 </script>
 
@@ -305,7 +311,7 @@
 				{#if $sessionStatus === 'running' && hasChartData}
 					<button on:click={() => disconnect('manual')}>Stop</button>
 				{:else}
-					<button on:click={connectToServer} disabled={$sessionStatus !== 'idle'}>
+					<button on:click={startTest} disabled={$sessionStatus !== 'idle'}>
 						{#if $sessionStatus === 'running'}
 							Connected ({countdownSeconds}...)
 						{:else if $sessionStatus === 'connecting'}
@@ -359,11 +365,9 @@
 					</tr>
 					<tr>
 						<th>End Time / Elapsed Time</th>
-						<td
-							>{collectionEndAt ? formatDateTime(collectionEndAt) : '-'} / {formatElapsed(
-								elapsedMs
-							)}</td
-						>
+						<td>
+							{collectionEndAt ? formatDateTime(collectionEndAt) : '-'} / {formatElapsed(elapsedMs)}
+						</td>
 					</tr>
 					<tr>
 						<th>Bytes Transferred</th>
@@ -422,9 +426,9 @@
 			</ul>
 		{/if}
 		<div class="save-reload-buttons">
-			<button class="session-btn" on:click={handleSave} disabled={collectionStartAt === null}
-				>Save Session</button
-			>
+			<button class="session-btn" on:click={handleSave} disabled={collectionStartAt === null}>
+				Save Session
+			</button>
 			<label class="session-btn reload-button">
 				Reload Session
 				<input type="file" accept=".cutie" style="display:none" on:change={handleFileInput} />
