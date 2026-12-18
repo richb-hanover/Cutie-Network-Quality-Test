@@ -1,12 +1,12 @@
 // src/hooks.server.ts
-import type { Handle } from '@sveltejs/kit';
-import { dev } from '$app/environment';
+import type { Handle } from '@sveltejs/kit/hooks';
+import { dev } from '$app/env';
 import { execSync } from 'node:child_process';
-import { incrementVisitors, serverStartTime } from '$lib/server/runtimeState';
+import { incrementVisitors, serverStartTime } from '#lib/server/runtimeState.ts';
 /**
  * Start of the main server process
  */
-import { getLogger, ipTag } from '$lib/logger';
+import { getLogger, ipTag } from '#lib/logger.ts';
 const logger = getLogger('http');
 
 import version from '../package.json';

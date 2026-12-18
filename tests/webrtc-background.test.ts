@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { get } from 'svelte/store';
 
-vi.mock('$lib/rtc-client', () => ({ createServerConnection: vi.fn() }));
+vi.mock('#lib/rtc-client.ts', () => ({ createServerConnection: vi.fn() }));
 // The stats poller only schedules unrelated timers; it plays no part in these scenarios.
-vi.mock('$lib/rtc-stats', () => ({ startStatsReporter: () => () => {} }));
+vi.mock('#lib/rtc-stats.ts', () => ({ startStatsReporter: () => () => {} }));
 
-import { createServerConnection } from '$lib/rtc-client';
-import { connectToServer, disconnect, webrtcState, getRawProbes } from '$lib/webrtc';
-import { BACKGROUND_STOP_MESSAGE } from '$lib/background-gap';
+import { createServerConnection } from '#lib/rtc-client.ts';
+import { connectToServer, disconnect, webrtcState, getRawProbes } from '#lib/webrtc.ts';
+import { BACKGROUND_STOP_MESSAGE } from '#lib/background-gap.ts';
 
 const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
 

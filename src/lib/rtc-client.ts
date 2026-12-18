@@ -291,8 +291,7 @@ async function negotiate(
 	};
 
 	let originalCandidateHandler:
-		| ((this: RTCPeerConnection, ev: RTCPeerConnectionIceEvent) => void)
-		| null = null;
+		((this: RTCPeerConnection, ev: RTCPeerConnectionIceEvent) => void) | null = null;
 
 	if (peer.addEventListener) {
 		peer.addEventListener('icecandidate', candidateListener);
@@ -505,6 +504,9 @@ export async function createServerConnection(
 		try {
 			await fetch(`${signalUrl}?id=${encodeURIComponent(connectionId)}`, {
 				method: 'DELETE',
+				// Without a content type, SvelteKit's cross-site form check rejects this when a
+				// proxy's https origin differs from the http one that the server sees
+				headers: { 'Content-Type': 'application/json' },
 				signal: AbortSignal.timeout(CLOSE_REQUEST_TIMEOUT_MS)
 			});
 		} catch {

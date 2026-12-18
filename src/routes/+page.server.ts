@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process';
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import type { PageServerLoad } from './$types';
 import { version } from '../../package.json';
 

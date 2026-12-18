@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { type LatencyStats } from '$lib/latency-probe';
-	import { calculateMosScore, tenSecondAverages, tenSecondMos } from '$lib/stores/mosStore';
-	import type { RecentAverages } from '$lib/stores/mosStore';
+	import { type LatencyStats } from '#lib/latency-probe.ts';
+	import { calculateMosScore, tenSecondAverages, tenSecondMos } from '#lib/stores/mosStore.ts';
+	import type { RecentAverages } from '#lib/stores/mosStore.ts';
 
 	export let latencyStats: LatencyStats;
 	export let showHistory = true;

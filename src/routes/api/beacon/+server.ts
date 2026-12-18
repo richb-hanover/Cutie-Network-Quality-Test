@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
 import { getLogger, ipTag } from '../../../lib/logger';
@@ -27,5 +27,5 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		logger.info(`Expected JSON body with valid WebRTC offer: ${JSON.stringify(payload)}`);
 		throw error(400, 'Expected JSON body with valid WebRTC offer');
 	}
-	return json({ closed: true });
+	return Response.json({ closed: true });
 };

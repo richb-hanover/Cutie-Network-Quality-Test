@@ -10,15 +10,15 @@
 		sessionStatus,
 		saveSession,
 		loadSession
-	} from '$lib/webrtc';
-	import type { WebRtcState } from '$lib/webrtc';
-	import { decompressCutieFile, formatLocalDateTime } from '$lib/session-file';
-	import type { SessionBounds } from '$lib/session-file';
-	import { tenSecondSummaryHistory } from '$lib/stores/mosStore';
-	import { isSafari } from '$lib/browser-detect';
+	} from '#lib/webrtc.ts';
+	import type { WebRtcState } from '#lib/webrtc.ts';
+	import { decompressCutieFile, formatLocalDateTime } from '#lib/session-file.ts';
+	import type { SessionBounds } from '#lib/session-file.ts';
+	import { tenSecondSummaryHistory } from '#lib/stores/mosStore.ts';
+	import { isSafari } from '#lib/browser-detect.ts';
 	import { marked } from 'marked';
-	import LatencyMonitorPanel from '$lib/components/LatencyMonitorPanel.svelte';
-	import NetworkHistoryChart from '$lib/components/NetworkHistoryChart.svelte';
+	import LatencyMonitorPanel from '#lib/components/LatencyMonitorPanel.svelte';
+	import NetworkHistoryChart from '#lib/components/NetworkHistoryChart.svelte';
 
 	const showSafariNotice = typeof navigator !== 'undefined' && isSafari(navigator.userAgent);
 
@@ -359,11 +359,9 @@
 					</tr>
 					<tr>
 						<th>End Time / Elapsed Time</th>
-						<td
-							>{collectionEndAt ? formatDateTime(collectionEndAt) : '-'} / {formatElapsed(
-								elapsedMs
-							)}</td
-						>
+						<td>
+							{collectionEndAt ? formatDateTime(collectionEndAt) : '-'} / {formatElapsed(elapsedMs)}
+						</td>
 					</tr>
 					<tr>
 						<th>Bytes Transferred</th>
@@ -422,9 +420,9 @@
 			</ul>
 		{/if}
 		<div class="save-reload-buttons">
-			<button class="session-btn" on:click={handleSave} disabled={collectionStartAt === null}
-				>Save Session</button
-			>
+			<button class="session-btn" on:click={handleSave} disabled={collectionStartAt === null}>
+				Save Session
+			</button>
 			<label class="session-btn reload-button">
 				Reload Session
 				<input type="file" accept=".cutie" style="display:none" on:change={handleFileInput} />

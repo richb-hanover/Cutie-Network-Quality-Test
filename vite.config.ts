@@ -1,6 +1,9 @@
 import devtoolsJson from 'vite-plugin-devtools-json';
 import tailwindcss from '@tailwindcss/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+import { mdsvex } from 'mdsvex';
 import { defineConfig } from 'vitest/config';
+import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 const isVitest = process.env.VITEST;
@@ -11,7 +14,16 @@ if (!process.env.VITE_LOG_LEVEL && process.env.LOG_LEVEL) {
 }
 
 export default defineConfig({
-	plugins: [tailwindcss(), sveltekit(), devtoolsJson()],
+	plugins: [
+		tailwindcss(),
+		mdsvex({ extensions: ['.svx'] }),
+		sveltekit({
+			adapter: adapter(),
+			preprocess: vitePreprocess(),
+			extensions: ['.svelte', '.svx']
+		}),
+		devtoolsJson()
+	],
 	server: { allowedHosts: true },
 	resolve: {
 		conditions: isVitest ? ['browser'] : undefined

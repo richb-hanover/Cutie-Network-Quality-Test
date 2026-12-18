@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { get } from 'svelte/store';
 
-vi.mock('$lib/rtc-client', () => ({ createServerConnection: vi.fn() }));
-vi.mock('$lib/rtc-stats', () => ({ startStatsReporter: () => () => {} }));
+vi.mock('#lib/rtc-client.ts', () => ({ createServerConnection: vi.fn() }));
+vi.mock('#lib/rtc-stats.ts', () => ({ startStatsReporter: () => () => {} }));
 
-import { createServerConnection } from '$lib/rtc-client';
-import { connectToServer, disconnect, sessionStatus, webrtcState } from '$lib/webrtc';
+import { createServerConnection } from '#lib/rtc-client.ts';
+import { connectToServer, disconnect, sessionStatus, webrtcState } from '#lib/webrtc.ts';
 
 class FakePeer extends EventTarget {
 	connectionState: RTCPeerConnectionState = 'connected';

@@ -27,11 +27,12 @@ const rootLogger = new Logger({
 	name: 'root',
 	// 0: silly, 1: trace, 2: debug, 3: info, 4: warn, 5: error, 6: fatal
 	minLevel: getLogLevel(),
-	hideLogPositionForProduction: true,
-	prettyLogTimeZone: 'local',
-	prettyLogTemplate:
-		'{{yyyy}}.{{mm}}.{{dd}} {{hh}}:{{MM}}:{{ss}}:{{ms}}\t[{{name}}:{{logLevelName}}] ',
-	stylePrettyLogs: false
+	stack: { capture: 'off' },
+	pretty: {
+		timeZone: 'local',
+		template: '{{yyyy}}.{{mm}}.{{dd}} {{hh}}:{{MM}}:{{ss}}:{{ms}}\t[{{name}}:{{logLevelName}}] ',
+		style: false
+	}
 });
 
 export function getLogger(name: string) {

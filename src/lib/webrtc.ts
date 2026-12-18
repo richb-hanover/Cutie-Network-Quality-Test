@@ -3,9 +3,9 @@ import {
 	initializeLatencyMonitor,
 	createEmptyLatencyStats,
 	type LatencyStats
-} from '$lib/latency-probe';
-import { createServerConnection, type ServerConnection } from '$lib/rtc-client';
-import { startStatsReporter, type StatsSummary } from '$lib/rtc-stats';
+} from '#lib/latency-probe.ts';
+import { createServerConnection, type ServerConnection } from '#lib/rtc-client.ts';
+import { startStatsReporter, type StatsSummary } from '#lib/rtc-stats.ts';
 import {
 	calculateMosScore,
 	ingestLatencySamples,
@@ -16,7 +16,7 @@ import {
 	loadRecentAverages,
 	loadSessionSummaries,
 	trimSessionDataAfter
-} from '$lib/stores/mosStore';
+} from '#lib/stores/mosStore.ts';
 import {
 	formatCutieFile,
 	downloadCutieFile,
@@ -24,7 +24,7 @@ import {
 	formatLocalDateTime,
 	type SessionBounds,
 	type SessionFileData
-} from '$lib/session-file';
+} from '#lib/session-file.ts';
 import { get as getStore } from 'svelte/store';
 import { getLogger } from './logger';
 import {

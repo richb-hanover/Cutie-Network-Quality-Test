@@ -1,15 +1,15 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import wrtc from '@roamhq/wrtc';
-import { incrementWebrtcConnections } from '$lib/server/runtimeState';
+import { incrementWebrtcConnections } from '#lib/server/runtimeState.ts';
 import {
 	connections,
 	finalizeConnection,
 	handleConnectionStateChange,
 	startConnectionReaper,
 	type ManagedConnection
-} from '$lib/server/webrtcRegistry';
-import { formatLocalDateTime } from '$lib/session-file';
+} from '#lib/server/webrtcRegistry.ts';
+import { formatLocalDateTime } from '#lib/session-file.ts';
 import { getLogger, ipTag } from '../../../lib/logger';
 const logger = getLogger('server');
 
@@ -400,7 +400,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		`${tag}WebRTC answer ready: ${connectionId} ${pc.iceConnectionState} ${pc.iceGatheringState} (${localCandidates.length} candidates)`
 	);
 
-	return json(
+	return Response.json(
 		{
 			answer: pc.localDescription,
 			connectionId,
@@ -430,5 +430,5 @@ export const DELETE: RequestHandler = async ({ url, getClientAddress }) => {
 	managed.pc.close();
 	finalizeConnection(connectionId, 'Client DELETE');
 
-	return json({ closed: true });
+	return Response.json({ closed: true });
 };

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Upgrade to SvelteKit 3, Vite 8, Vitest 5 and tslog 5, and bring every other package up
+  to date. `npm audit` reports no vulnerabilities. TypeScript stays at 6.0.x until
+  `typescript-eslint` supports 7.
+- Installing now needs Node 22.22.2+, 24.15+ or 26+.
+- The SvelteKit settings move from `svelte.config.js` into `vite.config.ts`, and imports
+  use `#lib/name.ts` instead of `$lib/name`.
+
 ---
 
 ## Version 0.4.1 - 2026-12-17
